@@ -29,7 +29,7 @@ class FrameXExtension extends CompilerExtension
 	public function getConfigSchema(): Schema
 	{
 		$expectService = Expect::anyOf(
-			Expect::string()->required()->assert(fn ($input) => str_starts_with($input, '@') || class_exists($input) || interface_exists($input), 'not a valid service definition'),
+			Expect::string()->required()->assert(fn (mixed $input): bool => is_string($input) && (str_starts_with($input, '@') || class_exists($input) || interface_exists($input)), 'not a valid service definition'),
 			Expect::type(Statement::class),
 		)->required();
 
@@ -43,7 +43,7 @@ class FrameXExtension extends CompilerExtension
 			),
 			'routing' => Expect::arrayOf(
 				Expect::structure([
-					'method' => Expect::anyOf('get', 'post', 'put', 'delete', 'options')->before(fn ($method) => strtolower($method))->required(),
+					'method' => Expect::anyOf('get', 'post', 'put', 'delete', 'options')->before(fn (mixed $method): mixed => is_string($method) ? strtolower($method) : $method)->required(),
 					'path' => Expect::string()->required(),
 					'controller' => $expectService,
 					'middleware' => Expect::arrayOf($expectService),
